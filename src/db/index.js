@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
-import { DATABASE_NAME } from "../constants.js";
+import config from "../config/constants.js";
 
 const connectDatabase = async () => {
   try {
     const conn = await mongoose.connect(
-      `${process.env.MONGODB_URI}/${DATABASE_NAME}`
+      `${config.MONGODB_URI}/${config.DATABASE_NAME}`
     );
     console.log(`DATABASE CONNECTED SUCCESSFULLY: ${conn.connection.host}`);
   } catch (error) {

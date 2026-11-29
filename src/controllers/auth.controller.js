@@ -125,7 +125,7 @@ const loginUser = asyncHandler(async (req, res) => {
 });
 
 const refreshToken = asyncHandler(async (req, res) => {
-  const _refreshToken = req.cookies.refreshToken;
+  let _refreshToken = req.cookies.refreshToken;
   if (!_refreshToken) {
     _refreshToken = req.headers["x-refresh-token"];
   }
@@ -217,7 +217,7 @@ const oAuthCallback = asyncHandler(async (req, res) => {
   /*
   {
   id: '11*************3',
-  email: 'gaienevemd@gmail.com',
+  email: 'g****@gmail.com',
   verified_email: true,
   name: 'Lenovo ThinkPad',
   given_name: 'Lenovo',

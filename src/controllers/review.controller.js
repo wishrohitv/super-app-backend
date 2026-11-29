@@ -154,13 +154,94 @@ const updateReview = asyncHandler(async (req, res) => {
     );
 });
 const getAllReviews = asyncHandler(async (req, res) => {});
+
+
 const getReviewById = asyncHandler(async (req, res) => {
+  const userId = req.user?._id;
   const { reviewId } = req.params;
 
-  const review = await Review.findById(reviewId).populate(
-    "userId",
-    "name avatar username"
-  );
+  if (!mongoose.Types.ObjectId.isValid(reviewId)) {
+    throw new BadRequestError("Invalid review ID");
+  }
+
+  const review = await Review.aggregate([
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(reviewId),
+      },
+    },
+    {
+      $lookup: {
+        from: "reviewVotes",
+        localField: "_id",
+        foreignField: "reviewId",
+        as: "votes",
+      },
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "userId",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    {
+      $addFields: {
+        user: "$user",
+        upvote: {
+          $cond: {
+            if: {
+              $in: [userId, "$votes.userId"],
+            },
+            then: true,
+            else: false,
+          },
+        },
+        downvote: {
+          $cond: {
+            if: {
+              $in: [userId, "$votes.userId"],
+            },
+            then: true,
+            else: false,
+          },
+        },
+        upvoteCount: {
+          $size: {
+            $filter: {
+              input: "$votes",
+              as: "vote",
+              cond: { $eq: ["$vote.vote", 1] },
+            },
+          },
+        },
+
+        downvoteCount: {
+          $size: {
+            $filter: {
+              input: "$votes",
+              as: "vote",
+              cond: { $eq: ["$vote.vote", -1] },
+            },
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        "user.password": 0,
+        "user.email": 0,
+        "user.provider": 0,
+        "user.avatar.public_id": 0,
+        "user.__v": 0,
+        __v: 0,
+      },
+    },
+    {
+      $unwind: "$user",
+    },
+  ]);
   if (!review) {
     throw new NotFoundError("Review not found");
   }

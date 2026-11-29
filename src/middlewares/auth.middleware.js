@@ -2,9 +2,10 @@ import { User } from "../models/user.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { UnauthorizedError, BadRequestError } from "../utils/AppErrors.js";
 import jwt from "jsonwebtoken";
+import config from "./../config/constants.js";
 
 const verifyJWT = asyncHandler(async (req, _, next) => {
-  const _accessToken = req.cookies.accessToken;
+  let _accessToken = req.cookies.accessToken;
   if (!_accessToken) {
     _accessToken = req.headers["x-access-token"];
   }
@@ -14,7 +15,7 @@ const verifyJWT = asyncHandler(async (req, _, next) => {
 
   let decodedToken;
   try {
-    decodedToken = jwt.verify(_accessToken, process.env.ACCESS_TOKEN_SECRET);
+    decodedToken = jwt.verify(_accessToken, config.ACCESS_TOKEN_SECRET);
   } catch (error) {
     throw new UnauthorizedError(
       "Invalid expired access token, please login again"

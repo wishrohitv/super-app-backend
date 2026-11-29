@@ -3,8 +3,10 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import session from "express-session";
+import morgan from "morgan";
 
 const app = express();
+app.use(morgan("dev"));
 
 app.use(
   cors({
@@ -31,6 +33,7 @@ import userRouter from "./routes/user.route.js";
 import productRouter from "./routes/product.route.js";
 import reviewRouter from "./routes/review.route.js";
 import companyRouter from "./routes/company.route.js";
+import feedRouter from "./routes/feed.routes.js";
 
 // Register routes
 app.use("/api/v1/auth", authRouter);
@@ -42,5 +45,7 @@ app.use("/api/v1/products", productRouter);
 app.use("/api/v1/reviews", reviewRouter);
 
 app.use("/api/v1/company", companyRouter);
+
+app.use("/api/v1/feed", feedRouter);
 
 export default app;

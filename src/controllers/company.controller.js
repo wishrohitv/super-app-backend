@@ -9,7 +9,8 @@ import { Company } from "../models/company.model.js";
 import { SuccessResponse } from "../utils/AppResponse.js";
 import { uploadFile, deleteFile } from "../services/cloudinary.js";
 
-const createCompany = asyncHandler(async (req, res) => {
+// Register new company
+const registerCompany = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const { name, description, website, address, email } = req.body;
   const logoFiles = req.file;
@@ -63,6 +64,7 @@ const createCompany = asyncHandler(async (req, res) => {
     .json(new SuccessResponse(201, newCompany, "Company created successfully"));
 });
 
+// Update company
 const updateCompany = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const { companyId } = req.params;
@@ -129,4 +131,22 @@ const updateCompany = asyncHandler(async (req, res) => {
     .json(new SuccessResponse(200, company, "Company updated successfully"));
 });
 
-export { createCompany, updateCompany };
+// List all comapany
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const getCompany = asyncHandler(async (req, res) => {
+  const rawQuery = req.query.q;
+  const searchText = typeof rawQuery === "string" ? rawQuery.trim() : "";
+
+  const filter = searchText
+    ? { name: { $regex: escapeRegex(searchText), $options: "i" } }
+    : {};
+
+  const company = await Company.find(filter).select("-logo.public_id -__v");
+
+  return res
+    .status(200)
+    .json(new SuccessResponse(200, company, "Fetched data successfully"));
+});
+
+export { registerCompany, updateCompany, getCompany };
