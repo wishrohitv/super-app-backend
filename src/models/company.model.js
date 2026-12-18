@@ -4,6 +4,10 @@ const companySchema = new Schema({
   name: {
     type: String,
     required: true,
+    trim: true,
+    lowercase: true,
+    unique: true,
+    index: true,
   },
   description: {
     type: String,
@@ -15,8 +19,8 @@ const companySchema = new Schema({
     type: String,
   },
   logo: {
-    public_id: String,
-    secure_url: String,
+    publicId: String,
+    secureUrl: String,
   },
   website: {
     type: String,
